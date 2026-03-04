@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Todo App</title>
+</head>
+<body>
+
+<h1>Todo List</h1>
+
+<input type="text" id="taskInput" placeholder="Nhập công việc">
+<button onclick="addTask()">Thêm</button>
+
+<ul id="todoList"></ul>
+
+<script>
+async function loadTodos() {
+    const res = await fetch('/home');
+    const data = await res.json();
+
+    const list = document.getElementById('todoList');
+    list.innerHTML = '';
+
+    data.forEach(todo => {
+        const li = document.createElement('li');
+        li.innerHTML = `
+            ${todo.task}
+            <button onclick="deleteTask(${todo.id})">Xóa</button>
+        `;
+        list.appendChild(li);
+    });
+}
+
+async function addTask() {
+    const input = document.getElementById('taskInput');
+    const task = input.value;
+
+    if (!task){
+        alert("Vui lòng nhập công việc!");
+        return;
+    }
+
+   const res = await fetch('/add', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ task })
+    });
+
+    if(res.ok){
+        alert("Thêm công việc thành công!");
+        input.value = '';
+        loadTodos();
+    }
+    else{
+        alert("Thêm công việc thất bại!");
+    }
+}
+
+async function deleteTask(id) {
+    await fetch(`/delete/${id}`, {
+        method: 'DELETE'
+    });
+
+    loadTodos();
+}
+
+loadTodos();
+</script>
+
+</body>
+</html>
